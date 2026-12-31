@@ -1,0 +1,40 @@
+name: Deploy to Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 把仓库里除 .git/.github 以外的所有站点文件复制到 dist（* 通配天然跳过点文件）
+      - name: Stage site files
+        run: |
+          mkdir -p dist
+          for item in *; do
+            case "$item" in
+              dist|node_modules|.git|.github) continue ;;
+            esac
+            cp -r "$item" dist/
+          done
+          find dist -maxdepth 2 -type f | sort
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "latest"
+          command: pages deploy dist --project-name=__PROJECT_NAME__ --branch=${{ github.ref_name }}
