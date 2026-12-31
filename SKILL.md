@@ -29,14 +29,13 @@ agent_created: true
 
 | 阶段 | 做什么 | 过关条件 |
 |---|---|---|
-| 0 | 需求确认：类型、页面、内容、风格、**GitHub 仓库名**、**Cloudflare 项目名**、托管副本需求 | 名称与凭证来源明确，短方案已获用户确认 |
+| 0 | 需求确认：类型、页面、内容、风格、**GitHub 仓库名**、**Cloudflare 项目名** | 名称与凭证来源明确，短方案已获用户确认 |
 | 1 | 从零搭建站点（`references/design-and-responsive.md`） | 页面能本地打开，四档视口脚本全 PASS |
 | 2 | 截图对照 + 用户反馈多轮修改 | 用户认可；改动只限点名的部分 |
 | 3 | 发布前终检（内容、链接、占位符、隐私） | 清单全过 |
 | 4 | 推送到 GitHub（`scripts/github_push.py`） | 输出 commit 短哈希与提交链接 |
 | 5 | Cloudflare Pages 建项目 + 写 Secrets + 自动部署（`scripts/cf_setup.py`） | Actions 结论 success，线上可访问 |
-| 6 | （可选）同步 WorkBuddy 托管副本 | 托管链接可访问 |
-| 7 | 后续修改的固定同步流程 | GitHub / Cloudflare / 线上三方一致 |
+| 6 | 后续修改的固定同步流程 | GitHub / Cloudflare / 线上三方一致 |
 
 ## 阶段 0：需求确认（动手前一次问清，别分太多轮）
 
@@ -47,7 +46,7 @@ agent_created: true
 5. **语言**：默认简体中文（`lang="zh-CN"`），可双语。
 6. **GitHub 仓库名**：必须询问，确认归属账号（个人 / 组织）与私有或公开（默认私有）。
 7. **Cloudflare Pages 项目名**：必须询问，小写字母/数字/连字符，决定 `<name>.pages.dev`；可给建议名让用户确认。
-8. **是否要 WorkBuddy 托管副本**（若当前环境有站点托管能力）；**自定义域由用户自己绑**，不代做，只在最后告知入口。
+8. **自定义域由用户自己绑**，不代做，只在最后告知入口。
 9. **凭证**（到阶段 4/5 再要也行）：GitHub token（`repo` + `workflow`）、Cloudflare API token（Account → Cloudflare Pages → Edit）、Account ID。
    - 凭证只走环境变量 `GITHUB_TOKEN` / `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`；**绝不写入任何文件、README、提交内容、日志或回复**。
    - 用户若在聊天里粘过 token，收尾时提醒其撤销旧 token。
@@ -121,17 +120,13 @@ python <技能目录>/scripts/cf_setup.py --project <project> --repo <owner>/<na
 - 用户若已绑自定义域，根域与 `www` 各测一次；只绑了 `www` 时根域打不开属正常，明确告知用户。
 - 用户要自己绑自定义域：告知入口 Cloudflare 控制台 → Workers & Pages → 项目 → Custom domains，根域与 `www` 分别添加。
 
-## 阶段 6：可选 WorkBuddy 托管副本
+## 阶段 6：后续修改的同步流程（固定五步）
 
-若用户要托管副本且当前环境具备站点发布能力：发布/同步该站点目录，并把**完整**分享链接（含 `?sharecode=` 等全部参数）原样给用户，不截断域名或参数；旧副本失效时明确告知停用旧链接，只发新链接。
-
-## 阶段 7：后续修改的同步流程（固定五步）
-
-1. 改本地站点目录（仓库目录与托管副本目录保持一致）。
+1. 改本地站点目录。
 2. `node <技能目录>/scripts/responsive_check.js "<站点目录>"` → 全 PASS。
 3. `GITHUB_TOKEN=... python <技能目录>/scripts/github_push.py --dir "<站点目录>" --repo <owner>/<name> --message "<改了什么>"`（push 即触发 Actions 自动部署）。
 4. `python <技能目录>/scripts/cf_setup.py --project <project> --repo <owner>/<name> --wait`（不加 `--dispatch`，只等本次提交的运行；失败会列出失败步骤；`--inspect` 只查状态）。
-5. 线上复查（带 `?v=时间戳`）→ 同步托管副本 → 向用户汇报：改了什么、commit 短哈希、Actions 结论、各访问链接。
+5. 线上复查（带 `?v=时间戳`）→ 向用户汇报：改了什么、commit 短哈希、Actions 结论、各访问链接。
 
 若只是重跑部署（没改内容）：`cf_setup.py --project <project> --repo <owner>/<name> --dispatch --wait`。
 

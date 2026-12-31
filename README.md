@@ -24,14 +24,13 @@
 | 3 | 发布前终检（链接、占位符、残留内容、隐私） | 清单全过 |
 | 4 | 推送 GitHub（`github_push.py`） | 输出 commit 与提交链接 |
 | 5 | 新建 Cloudflare Pages 项目并自动部署（`cf_setup.py`） | Actions 结论 success，线上 200 |
-| 6 | （可选）同步 WorkBuddy 托管副本 | 托管链接可访问 |
-| 7 | 后续修改同步五步 | GitHub / Cloudflare / 线上一致 |
+| 6 | 后续修改同步五步 | GitHub / Cloudflare / 线上一致 |
 
 ## 目录结构
 
 ```
 website-creation-skill/
-├─ SKILL.md                         技能主文件（流程 0–7、命令、安全红线）
+├─ SKILL.md                         技能主文件（流程 0–6、命令、安全红线）
 ├─ README.md
 ├─ LICENSE                          MIT
 ├─ assets/

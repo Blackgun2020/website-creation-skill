@@ -67,8 +67,8 @@ python scripts/cf_setup.py --project <project> --repo <owner>/<name> --dispatch 
 1. 改本地站点目录 → `node scripts/responsive_check.js "<站点目录>"` 必须全 PASS。
 2. `GITHUB_TOKEN=... python scripts/github_push.py --dir "<站点目录>" --repo <owner>/<name> --message "<改了什么>"`（push 自动触发部署）。
 3. `python scripts/cf_setup.py --project <project> --repo <owner>/<name> --wait`（不加 `--dispatch`；只等待本次提交的运行，失败会自动列出失败步骤）。
-4. 线上复查（带时间戳参数）；如有 WorkBuddy 托管副本，再同步托管副本。
-5. 向用户汇报：提交号、部署结论、可访问链接（Cloudflare 默认域 + 自定义域 + 托管副本链接）。
+4. 线上复查（带时间戳参数，确认新内容已生效）。
+5. 向用户汇报：提交号、部署结论、可访问链接（Cloudflare 默认域 + 自定义域）。
 
 ## 常见问题
 
